@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Key Portal</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#090204;
+  --bg-2:#170408;
+  --panel:rgba(239,68,68,.055);
+  --panel-strong:rgba(25,5,10,.9);
+  --border:rgba(239,68,68,.38);
+  --border-soft:rgba(239,68,68,.16);
+  --accent:#ef4444;
+  --accent-bright:#ff5c5c;
+  --accent-light:#fecaca;
+  --accent-deep:#7f1d1d;
+  --accent-glow:rgba(239,68,68,.55);
+  --cream:#fff1f2;
+  --muted:#c49ca2;
+  --success:#4ade80;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+html,body{
+  min-height:100%;
+}
+
+body{
+  background:
+    radial-gradient(circle at 12% 8%,rgba(239,68,68,.22),transparent 40%),
+    radial-gradient(circle at 88% 92%,rgba(185,28,28,.18),transparent 45%),
+    linear-gradient(180deg,var(--bg-2),var(--bg));
+  color:var(--cream);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  overflow-x:hidden;
+}
+
+.orb{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(75px);
+  pointer-events:none;
+  z-index:0;
+  animation:floatOrb 9s ease-in-out infinite alternate;
+}
+
+.orb-1{
+  width:260px;
+  height:260px;
+  top:-60px;
+  left:-60px;
+  background:rgba(239,68,68,.16);
+}
+
+.orb-2{
+  width:300px;
+  height:300px;
+  bottom:-80px;
+  right:-70px;
+  background:rgba(153,27,27,.22);
+  animation-delay:-4s;
+}
+
+@keyframes floatOrb{
+  from{transform:translate(0,0) scale(1);}
+  to{transform:translate(18px,22px) scale(1.08);}
+}
+
+.grain{
+  position:fixed;
+  inset:0;
+  background-image:radial-gradient(rgba(239,68,68,.45) .65px,transparent .65px);
+  background-size:3px 3px;
+  opacity:.05;
+  pointer-events:none;
+  z-index:1;
+}
+
+.frame{
+  position:relative;
+  width:100%;
+  max-width:500px;
+  z-index:2;
+}
+
+.frame::before,
+.frame::after{
+  content:'';
+  position:absolute;
+  width:40px;
+  height:40px;
+  border:1.5px solid var(--accent);
+  opacity:.7;
+  pointer-events:none;
+  transition:.3s ease;
+}
+
+.frame::before{
+  top:-12px;
+  left:-12px;
+  border-right:none;
+  border-bottom:none;
+}
+
+.frame::after{
+  bottom:-12px;
+  right:-12px;
+  border-left:none;
+  border-top:none;
+}
+
+.frame:hover::before,
+.frame:hover::after{
+  width:46px;
+  height:46px;
+  opacity:1;
+}
+
+.top-controls{
+  position:absolute;
+  top:16px;
+  right:16px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  z-index:10;
+}
+
+.audio-btn{
+  background:rgba(239,68,68,.12);
+  border:1px solid var(--border-soft);
+  color:var(--accent-light);
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  font-weight:700;
+  padding:5px 9px;
+  border-radius:5px;
+  cursor:pointer;
+  transition:.2s ease;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+
+.audio-btn:hover{
+  border-color:var(--accent);
+  background:rgba(239,68,68,.22);
+}
+
+.audio-btn.playing{
+  border-color:var(--accent);
+  background:rgba(239,68,68,.24);
+  box-shadow:0 0 12px rgba(239,68,68,.28);
+}
+
+.lang-switcher{
+  display:flex;
+  gap:4px;
+  background:rgba(239,68,68,.09);
+  padding:3px;
+  border-radius:5px;
+  border:1px solid var(--border-soft);
+}
+
+.lang-btn{
+  background:transparent;
+  border:none;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+  padding:4px 8px;
+  border-radius:3px;
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+.lang-btn.active{
+  background:var(--accent);
+  color:#180305;
+  box-shadow:0 0 12px rgba(239,68,68,.4);
+}
+
+.card{
+  position:relative;
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border-soft);
+  border-radius:10px;
+  padding:52px 28px 34px;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:
+    0 30px 80px rgba(0,0,0,.72),
+    0 0 40px rgba(239,68,68,.06),
+    inset 0 1px 0 rgba(255,255,255,.04);
+  animation:rise .7s cubic-bezier(.2,.8,.2,1) both;
+  text-align:center;
+  overflow:hidden;
+}
+
+.card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:12%;
+  right:12%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent-light),var(--accent),transparent);
+  opacity:.75;
+}
+
+@keyframes rise{
+  from{
+    opacity:0;
+    transform:translateY(22px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.layer{
+  display:none;
+  animation:fadeLayer .35s ease both;
+}
+
+.layer.active{
+  display:block;
+}
+
+@keyframes fadeLayer{
+  from{
+    opacity:0;
+    transform:translateY(10px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:10px;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--accent-light);
+  font-weight:700;
+}
+
+.live-dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--success);
+  box-shadow:0 0 8px var(--success);
+  animation:pulseDot 1.8s infinite;
+}
+
+@keyframes pulseDot{
+  0%,100%{transform:scale(1);opacity:1;}
+  50%{transform:scale(1.35);opacity:.65;}
+}
+
+.seal{
+  width:9px;
+  height:9px;
+  margin:18px auto 14px;
+  background:var(--accent);
+  transform:rotate(45deg);
+  box-shadow:0 0 16px var(--accent-glow);
+}
+
+.logo{
+  font-family:'Playfair Display',serif;
+  font-weight:800;
+  font-size:42px;
+  letter-spacing:.025em;
+  line-height:1;
+  background:
+    linear-gradient(
+      100deg,
+      var(--accent-deep) 0%,
+      var(--accent-light) 25%,
+      var(--accent) 45%,
+      #ffe4e6 52%,
+      var(--accent) 62%,
+      var(--accent-deep) 100%
+    );
+  background-size:240% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:shine 5s linear infinite;
+  filter:drop-shadow(0 0 18px rgba(239,68,68,.2));
+}
+
+@keyframes shine{
+  0%{background-position:0% 0;}
+  100%{background-position:-240% 0;}
+}
+
+.logo em{
+  font-style:normal;
+  color:var(--cream);
+  -webkit-text-fill-color:var(--cream);
+  font-weight:600;
+  font-size:.48em;
+  letter-spacing:.48em;
+  display:block;
+  margin-top:9px;
+  padding-left:.48em;
+}
+
+.stats{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+
+.stat{
+  padding:8px 6px;
+  border-radius:6px;
+  background:rgba(239,68,68,.04);
+  border:1px solid var(--border-soft);
+}
+
+.stat strong{
+  display:block;
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--accent-light);
+  letter-spacing:.04em;
+}
+
+.stat span{
+  display:block;
+  margin-top:2px;
+  font-size:9.5px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+
+.rule{
+  width:76px;
+  height:1px;
+  margin:20px auto;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+
+.desc{
+  color:var(--muted);
+  font-size:13.5px;
+  line-height:1.8;
+  max-width:395px;
+  margin:auto;
+}
+
+.desc b{
+  color:var(--accent-light) !important;
+}
+
+.step-box{
+  margin-top:22px;
+  padding:18px 16px;
+  background:rgba(15,3,6,.68);
+  border:1px solid var(--border);
+  border-radius:8px;
+  box-shadow:0 0 24px rgba(239,68,68,.1), inset 0 0 18px rgba(239,68,68,.04);
+}
+
+.step-badge{
+  display:inline-block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--accent-light);
+  background:rgba(239,68,68,.15);
+  border:1px solid var(--border-soft);
+  padding:3px 9px;
+  border-radius:999px;
+  margin-bottom:10px;
+}
+
+.step-box p{
+  font-size:12.5px;
+  color:var(--cream);
+  line-height:1.65;
+  margin-bottom:14px;
+}
+
+.btn-primary{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  padding:15px 20px;
+  border-radius:6px;
+  border:1px solid var(--accent-light);
+  font-family:'Inter',sans-serif;
+  font-weight:800;
+  font-size:12.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#180305;
+  background:
+    linear-gradient(
+      120deg,
+      var(--accent-deep),
+      var(--accent) 42%,
+      var(--accent-light) 52%,
+      var(--accent)
+    );
+  background-size:200% 100%;
+  box-shadow:0 15px 35px rgba(239,68,68,.28);
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 20px 45px rgba(239,68,68,.45);
+  filter:brightness(1.08);
+}
+
+.btn-primary:active{
+  transform:translateY(0);
+}
+
+.back-btn{
+  margin-top:14px;
+  background:transparent;
+  border:1px solid var(--border-soft);
+  color:var(--muted);
+  font-size:10.5px;
+  font-weight:600;
+  padding:6px 12px;
+  border-radius:5px;
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+.back-btn:hover{
+  color:var(--cream);
+  border-color:var(--border);
+  background:rgba(239,68,68,.08);
+}
+
+.key-box{
+  margin-top:20px;
+  padding:13px 14px;
+  background:rgba(15,3,6,.65);
+  border:1px solid var(--border);
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  box-shadow:0 0 24px rgba(239,68,68,.12), inset 0 0 18px rgba(239,68,68,.05);
+  cursor:pointer;
+  transition:.22s ease;
+}
+
+.key-box:hover{
+  border-color:var(--accent-bright);
+  background:rgba(239,68,68,.11);
+  box-shadow:0 0 28px rgba(239,68,68,.22);
+}
+
+.key-box.rolling .key-text{
+  opacity:.35;
+  transform:translateY(-2px);
+}
+
+.key-text{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:var(--accent-light);
+  word-break:break-all;
+  text-align:left;
+  transition:.16s ease;
+}
+
+.key-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+}
+
+.btn-action{
+  background:rgba(239,68,68,.18);
+  border:1px solid var(--border);
+  color:var(--cream);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  padding:7px 10px;
+  border-radius:5px;
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+.btn-action:hover,
+.btn-action.copied{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#180305;
+  box-shadow:0 0 14px rgba(239,68,68,.45);
+}
+
+.key-subbar{
+  margin-top:8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:10.5px;
+  color:var(--muted);
+}
+
+.slot-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--accent-light);
+  background:rgba(239,68,68,.12);
+  border:1px solid var(--border-soft);
+  padding:2px 7px;
+  border-radius:4px;
+}
+
+.benefit-title{
+  margin-top:28px;
+  margin-bottom:16px;
+  color:var(--accent-light);
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.08em;
+}
+
+.perks{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  text-align:left;
+}
+
+.perk{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:12px 13px;
+  background:rgba(239,68,68,.03);
+  border:1px solid var(--border-soft);
+  border-radius:6px;
+  transition:.2s ease;
+}
+
+.perk:hover{
+  transform:translateX(4px);
+  border-color:var(--border);
+  background:rgba(239,68,68,.085);
+  box-shadow:0 0 22px rgba(239,68,68,.1);
+}
+
+.perk .icon{
+  width:33px;
+  height:33px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--border);
+  background:rgba(239,68,68,.06);
+  transform:rotate(45deg);
+}
+
+.perk .icon span{
+  transform:rotate(-45deg);
+  font-size:11px;
+  color:var(--accent-light);
+  font-weight:800;
+}
+
+.perk strong{
+  display:block;
+  color:var(--cream);
+  font-weight:600;
+  font-size:12.5px;
+}
+
+.perk small{
+  display:block;
+  margin-top:2px;
+  color:var(--muted);
+  font-size:10.5px;
+  line-height:1.45;
+}
+
+.closing{
+  margin-top:27px;
+  padding:18px 14px;
+  border-top:1px solid var(--border-soft);
+  border-bottom:1px solid var(--border-soft);
+}
+
+.closing h3{
+  color:var(--accent-light);
+  font-size:12px;
+  letter-spacing:.08em;
+  margin-bottom:10px;
+}
+
+.closing p{
+  color:var(--muted);
+  font-size:11.5px;
+  line-height:1.7;
+}
+
+.closing .highlight{
+  color:var(--accent-light);
+  font-weight:700;
+  margin-top:8px;
+}
+
+.cta{
+  margin-top:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  padding:16px 20px;
+  border-radius:6px;
+  border:1px solid var(--accent-light);
+  text-decoration:none;
+  font-weight:800;
+  font-size:13px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#180305;
+  background:
+    linear-gradient(
+      120deg,
+      var(--accent-deep),
+      var(--accent) 42%,
+      var(--accent-light) 52%,
+      var(--accent)
+    );
+  background-size:200% 100%;
+  box-shadow:0 15px 35px rgba(239,68,68,.28);
+  transition:.2s ease;
+}
+
+.cta:hover{
+  transform:translateY(-3px);
+  box-shadow:0 22px 48px rgba(239,68,68,.45);
+  filter:brightness(1.08);
+}
+
+.cta:active{
+  transform:translateY(0);
+}
+
+.foot{
+  margin-top:20px;
+  text-align:center;
+  font-size:9.5px;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+.toast{
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translate(-50%,16px);
+  background:var(--panel-strong);
+  color:var(--cream);
+  border:1px solid var(--accent);
+  box-shadow:0 12px 30px rgba(0,0,0,.7), 0 0 20px rgba(239,68,68,.35);
+  padding:10px 18px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.03em;
+  opacity:0;
+  pointer-events:none;
+  transition:.25s cubic-bezier(.2,.8,.2,1);
+  z-index:50;
+  white-space:nowrap;
+}
+
+.toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+@media(max-width:480px){
+  body{
+    padding:20px;
+  }
+
+  .card{
+    padding:52px 18px 28px;
+  }
+
+  .logo{
+    font-size:38px;
+  }
+
+  .key-subbar{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .logo,
+  .card,
+  .orb,
+  .live-dot,
+  .layer{
+    animation:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="grain"></div>
+
+<div class="frame">
+<div class="card">
+
+<div class="top-controls">
+  <button class="audio-btn" id="audioBtn" type="button" title="Play / Pause Sound">
+    <span id="audioIcon">♪</span>
+    <span id="audioLabel">MP3</span>
+  </button>
+  <div class="lang-switcher">
+    <button class="lang-btn active" type="button" data-lang="id">ID</button>
+    <button class="lang-btn" type="button" data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- LAPIS 1 -->
+<div class="layer active" id="layer1">
+  <span class="eyebrow">
+    <span class="live-dot"></span>
+    <span data-id="Langkah 1 dari 2 · Verifikasi" data-en="Step 1 of 2 · Unlock">Langkah 1 dari 2 · Verifikasi</span>
+  </span>
+
+  <div class="seal"></div>
+
+  <div class="logo" data-brand-slot="1"></div>
+
+  <div class="rule"></div>
+
+  <p class="desc">
+    <span data-id="Untuk mengambil key akses Base64 aktif " data-en="To get an active Base64 access key from ">Untuk mengambil key akses Base64 aktif </span><b data-brand-inline="1"></b><span data-id=", silakan pencet tombol di bawah ini untuk membuka halaman key." data-en=", please tap the button below to open the key page.">, silakan pencet tombol di bawah ini untuk membuka halaman key.</span>
+  </p>
+
+  <div class="step-box">
+    <span class="step-badge" data-id="Lapis 1 · Akses Key" data-en="Layer 1 · Key Access">Lapis 1 · Akses Key</span>
+    <p data-id="Pencet tombol di bawah ini untuk lanjut ke halaman pengambilan key Base64 dan informasi saluran resmi." data-en="Tap the button below to continue to the Base64 key generator and official channel info.">
+      Pencet tombol di bawah ini untuk lanjut ke halaman pengambilan key Base64 dan informasi saluran resmi.
+    </p>
+    <button type="button" class="btn-primary" id="btnNextLayer">
+      <span data-id="PENCET DI SINI UNTUK AMBIL KEY" data-en="TAP HERE TO GET KEY">PENCET DI SINI UNTUK AMBIL KEY</span>
+    </button>
+  </div>
+
+  <div class="foot" data-foot-slot="1"></div>
+</div>
+
+<!-- LAPIS 2 -->
+<div class="layer" id="layer2">
+  <span class="eyebrow">
+    <span class="live-dot"></span>
+    <span data-id="Langkah 2 dari 2 · Key Aktif" data-en="Step 2 of 2 · Active Key">Langkah 2 dari 2 · Key Aktif</span>
+  </span>
+
+  <div class="seal"></div>
+
+  <div class="logo" data-brand-slot="2"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong>50 KEYS</strong>
+      <span data-id="Stok Aktif" data-en="Active Pool">Stok Aktif</span>
+    </div>
+    <div class="stat">
+      <strong>BASE64</strong>
+      <span data-id="Format Key" data-en="Key Format">Format Key</span>
+    </div>
+    <div class="stat">
+      <strong>FREE</strong>
+      <span data-id="Tanpa Syarat" data-en="No Paywall">Tanpa Syarat</span>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <p class="desc">
+    <span data-id="Ambil key Base64 aktif di bawah ini, salin langsung, lalu gabung ke saluran resmi " data-en="Grab an active Base64 key below, copy it right away, and join the official ">Ambil key Base64 aktif di bawah ini, salin langsung, lalu gabung ke saluran resmi </span><b data-brand-inline="2"></b><span data-id=" untuk update dan file terbaru." data-en=" channel for fresh updates and files."> untuk update dan file terbaru.</span>
+  </p>
+
+  <div class="key-box" id="keyBox" title="Klik untuk menyalin key Base64">
+    <span class="key-text" id="accessKey"></span>
+    <div class="key-actions">
+      <button class="btn-action" id="newKeyBtn" type="button" data-id="Ganti" data-en="New">Ganti</button>
+      <button class="btn-action" id="copyBtn" type="button">Salin</button>
+    </div>
+  </div>
+
+  <div class="key-subbar">
+    <span id="keyMeta" data-id="Klik 'Ganti' untuk acak key Base64 • Klik kotak untuk salin" data-en="Click 'New' to shuffle Base64 key • Click box to copy">
+      Klik 'Ganti' untuk acak key Base64 • Klik kotak untuk salin
+    </span>
+    <span class="slot-badge" id="slotBadge">KEY #01 / 50</span>
+  </div>
+
+  <div class="benefit-title" data-benefit-title="1"></div>
+
+  <div class="perks">
+    <div class="perk">
+      <div class="icon"><span>✓</span></div>
+      <div>
+        <strong data-id="Gratis 100% Selamanya" data-en="100% Free Forever">Gratis 100% Selamanya</strong>
+        <small data-id="Tanpa syarat apa pun untuk menikmati file dan fitur yang tersedia." data-en="No conditions required to enjoy available files and features.">Tanpa syarat apa pun untuk menikmati file dan fitur yang tersedia.</small>
+      </div>
+    </div>
+
+    <div class="perk">
+      <div class="icon"><span>U</span></div>
+      <div>
+        <strong data-id="Update Setiap Hari" data-en="Daily Updates">Update Setiap Hari</strong>
+        <small data-id="Update rutin pukul 10.00 &amp; 20.00 WIB." data-en="Regular updates at 10:00 AM &amp; 08:00 PM WIB.">Update rutin pukul 10.00 &amp; 20.00 WIB.</small>
+      </div>
+    </div>
+
+    <div class="perk">
+      <div class="icon"><span>F</span></div>
+      <div>
+        <strong data-id="File Sudah Dicek" data-en="Verified Files">File Sudah Dicek</strong>
+        <small data-id="File diperiksa terlebih dahulu sebelum dibagikan." data-en="Files are checked and verified before being shared.">File diperiksa terlebih dahulu sebelum dibagikan.</small>
+      </div>
+    </div>
+
+    <div class="perk">
+      <div class="icon"><span>H</span></div>
+      <div>
+        <strong data-id="Support Berbagai HP" data-en="Multi-Device Support">Support Berbagai HP</strong>
+        <small data-id="Dari HP kentang sampai perangkat flagship." data-en="From low-end phones to flagship devices.">Dari HP kentang sampai perangkat flagship.</small>
+      </div>
+    </div>
+
+    <div class="perk">
+      <div class="icon"><span>A</span></div>
+      <div>
+        <strong data-id="Admin Siap Membantu" data-en="Responsive Admin">Admin Siap Membantu</strong>
+        <small data-id="Respons cepat selama admin tersedia." data-en="Quick response whenever admin is available.">Respons cepat selama admin tersedia.</small>
+      </div>
+    </div>
+
+    <div class="perk">
+      <div class="icon"><span>R</span></div>
+      <div>
+        <strong data-id="Bisa Request File" data-en="File Request Available">Bisa Request File</strong>
+        <small data-id="Request file sesuai kebutuhan dan keinginan kalian." data-en="Request files according to your needs and preferences.">Request file sesuai kebutuhan dan keinginan kalian.</small>
+      </div>
+    </div>
+
+    <div class="perk">
+      <div class="icon"><span>✓</span></div>
+      <div>
+        <strong data-id="Tanpa Iklan &amp; Spam" data-en="No Ads &amp; No Spam">Tanpa Iklan &amp; Spam</strong>
+        <small data-id="Channel dibuat nyaman tanpa spam yang mengganggu." data-en="Designed for comfort without annoying spam.">Channel dibuat nyaman tanpa spam yang mengganggu.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="closing">
+    <h3 data-id="💌 TERIMA KASIH SUDAH JOIN, SEMOGA BETAH 💌" data-en="💌 THANK YOU FOR JOINING, ENJOY YOUR STAY 💌">💌 TERIMA KASIH SUDAH JOIN, SEMOGA BETAH 💌</h3>
+
+    <p data-id="Selamat datang di keluarga besar kami.&lt;br&gt;Silakan nikmati semua file dan fitur yang tersedia.&lt;br&gt;Jangan lupa share ke teman dan squad kalian agar semakin banyak yang ikut bergabung." data-en="Welcome to our big family.&lt;br&gt;Please enjoy all available files and features.&lt;br&gt;Don't forget to share with your friends and squad so more people can join.">
+      Selamat datang di keluarga besar kami.<br>
+      Silakan nikmati semua file dan fitur yang tersedia.<br>
+      Jangan lupa share ke teman dan squad kalian
+      agar semakin banyak yang ikut bergabung.
+    </p>
+
+    <p class="highlight" data-id="❤️ Biar semakin banyak yang kebagian dan gacor bareng!" data-en="❤️ So more people can get in and play awesome together!">
+      ❤️ Biar semakin banyak yang kebagian dan gacor bareng!
+    </p>
+  </div>
+
+  <a
+    class="cta"
+    id="joinLink"
+    href="#locked"
+    rel="noopener noreferrer"
+    data-id="JOIN CHANNEL SEKARANG"
+    data-en="JOIN CHANNEL NOW">
+    JOIN CHANNEL SEKARANG
+  </a>
+
+  <button type="button" class="back-btn" id="btnPrevLayer" data-id="← Kembali ke Lapis 1" data-en="← Back to Layer 1">
+    ← Kembali ke Lapis 1
+  </button>
+
+  <div class="foot" data-foot-slot="2"></div>
+</div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const _0x1c = [
+    [48,48,50,57,86,98,54,106],
+    [103,73,97,49,88,113,117,85],
+    [120,101,79,74,107,83,51,81]
+  ];
+  const _0x2b = [
+    "=ITMxLT0lGeT","=zM4QTOxLT0lGeT","=gM5MTNxLT0lGeT","=QTM2czNxLT0lGeT","=kTM3MTNxLT0lGeT",
+    "=ETN0QTOxLT0lGeT","=czMwYTOxLT0lGeT","=UHN3MTNxLT0lGeT","=MTO1MTNxLT0lGeT","=YTMxQTOxLT0lGeT",
+    "=IEM4czNxLT0lGeT","=gTMzIzNxLT0lGeT","=QTM5MTNxLT0lGeT","=IjM2YzNxLT0lGeT","=QTMwETNxLT0lGeT",
+    "=MTM1MTNxLT0lGeT","=kTM4QTOxLT0lGeT","=ETM4MTNxLT0lGeT","=YTMwQTOxLT0lGeT","=gTM3MTNxLT0lGeT",
+    "=QTM5QTOxLT0lGeT","=MTO2MTNxLT0lGeT","=kTMzMzNxLT0lGeT","=cTM0ETNxLT0lGeT","=AzMwYTOxLT0lGeT",
+    "=YTM5MTNxLT0lGeT","=QTM4ETNxLT0lGeT","=kTMwQTOxLT0lGeT","=UTM3YzNxLT0lGeT","=gTMxETNxLT0lGeT",
+    "=ETM1MTNxLT0lGeT","=ETM5YTOxLT0lGeT","=AzM4MTNxLT0lGeT","=UTN0QTOxLT0lGeT","=ETM2YzNxLT0lGeT",
+    "=QTMzMTNxLT0lGeT","=cTMwMTNxLT0lGeT","=IzM0ETNxLT0lGeT","=AzM3YTOxLT0lGeT","=gTM2YTOxLT0lGeT",
+    "=MTM5IzNxLT0lGeT","=YTMxYTOxLT0lGeT","=UTMzQTOxLT0lGeT","=gTM1MTNxLT0lGeT","=IzM0ETNxLT0lGeT",
+    "=YTMzMTNxLT0lGeT","=QTM3IzNxLT0lGeT","=MTM2YTOxLT0lGeT","=kTMxMTNxLT0lGeT","=AzM4czNxLT0lGeT"
+  ];
+
+  // Link share Jumpshare ("https://jumpshare.com/share/e0k8TSjHD3Jv8EQHkO5A")
+  const _audioSourceCodes = [104,116,116,112,115,58,47,47,106,117,109,112,115,104,97,114,101,46,99,111,109,47,115,104,97,114,101,47,101,48,107,56,84,83,106,72,68,51,74,118,56,69,81,72,107,79,53,65];
+
+  const _f = (arr) => arr.map(c => String.fromCharCode(c)).join("");
+  const _b1 = () => _f([68,65,77,88,73,84]);
+  const _b2 = () => _f([77,79,68,90]);
+  const _bf = () => _b1() + " " + _b2();
+  const _k = (idx) => _0x2b[idx].split("").reverse().join("");
+  const _buildChannelUrl = () => {
+    const proto = _f([104,116,116,112,115,58,47,47]);
+    const path = _f([119,104,97,116,115,97,112,112,46,99,111,109,47,99,104,97,110,110,101,108,47]);
+    const cid = _0x1c.flat().map(c => String.fromCharCode(c)).join("");
+    return proto + path + cid;
+  };
+
+  let lang = "id";
+  let copied = false;
+  let idx = 0;
+  let tCopy = null;
+  let tToast = null;
+  let bgm = null;
+  let isPlaying = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function initAudio() {
+    if (bgm) return bgm;
+    const src = _f(_audioSourceCodes);
+    bgm = new Audio(src);
+    bgm.loop = true;
+    bgm.volume = 0.65;
+    bgm.addEventListener("play", () => {
+      isPlaying = true;
+      syncAudioBtn();
+    });
+    bgm.addEventListener("pause", () => {
+      isPlaying = false;
+      syncAudioBtn();
+    });
+    bgm.addEventListener("error", () => {
+      isPlaying = false;
+      syncAudioBtn();
+    });
+    return bgm;
+  }
+
+  function syncAudioBtn() {
+    const btn = $("audioBtn");
+    const icon = $("audioIcon");
+    const label = $("audioLabel");
+    if (!btn || !icon || !label) return;
+    if (isPlaying) {
+      btn.classList.add("playing");
+      icon.textContent = "❚❚";
+      label.textContent = "ON";
+    } else {
+      btn.classList.remove("playing");
+      icon.textContent = "♪";
+      label.textContent = "MP3";
+    }
+  }
+
+  function playAudioSafe() {
+    const player = initAudio();
+    if (!player) return;
+    player.play().catch(() => {});
+  }
+
+  function toggleAudio() {
+    const player = initAudio();
+    if (!player) return;
+    if (isPlaying) {
+      player.pause();
+      toast(lang === "id" ? "Sound dijeda" : "Sound paused");
+    } else {
+      player.play().then(() => {
+        toast(lang === "id" ? "Sound diputar" : "Sound playing");
+      }).catch(() => {
+        toast(lang === "id" ? "Link audio bukan direct stream MP3" : "Audio link is not a direct MP3 stream");
+      });
+    }
+  }
+
+  function hydrateBrand() {
+    document.title = _f([68,65,77,88,73,84,32,77,79,68,90,32,8212,32,65,99,99,101,115,115,32,75,101,121,32,80,111,114,116,97,108]);
+
+    document.querySelectorAll("[data-brand-slot]").forEach(el => {
+      el.innerHTML = `${_b1()}<em>${_b2()}</em>`;
+    });
+
+    document.querySelectorAll("[data-brand-inline]").forEach(el => {
+      el.textContent = _bf();
+    });
+
+    document.querySelectorAll("[data-benefit-title]").forEach(el => {
+      const tag = lang === "id" ? "KEUNTUNGAN JOIN SALURAN" : "CHANNEL JOIN BENEFITS";
+      el.textContent = `🔰 ${tag} ${_bf()} 🔰`;
+    });
+
+    document.querySelectorAll("[data-foot-slot]").forEach(el => {
+      const mode = el.getAttribute("data-foot-slot") === "1" ? "Layer 1 / 2" : "Layer 2 / 2";
+      el.textContent = `⚡ ${_bf()} · ${mode} ⚡`;
+    });
+  }
+
+  function toast(msg) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(tToast);
+    tToast = setTimeout(() => el.classList.remove("show"), 1900);
+  }
+
+  function setLayer(n) {
+    const l1 = $("layer1");
+    const l2 = $("layer2");
+    if (n === 2) {
+      playAudioSafe();
+      l1?.classList.remove("active");
+      l2?.classList.add("active");
+      toast(lang === "id" ? "Halaman key terbuka!" : "Key layer unlocked!");
+    } else {
+      l2?.classList.remove("active");
+      l1?.classList.add("active");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function syncCopyBtn() {
+    const btn = $("copyBtn");
+    if (!btn) return;
+    if (copied) {
+      btn.textContent = lang === "id" ? "Tersalin ✓" : "Copied ✓";
+      btn.classList.add("copied");
+    } else {
+      btn.textContent = lang === "id" ? "Salin" : "Copy";
+      btn.classList.remove("copied");
+    }
+  }
+
+  function syncBadge() {
+    const badge = $("slotBadge");
+    if (!badge) return;
+    badge.textContent = `KEY #${String(idx + 1).padStart(2, "0")} / ${_0x2b.length}`;
+  }
+
+  function rollKey(notify = true) {
+    const box = $("keyBox");
+    let next = Math.floor(Math.random() * _0x2b.length);
+    if (_0x2b.length > 1 && next === idx) {
+      next = (next + 1) % _0x2b.length;
+    }
+    idx = next;
+
+    box?.classList.add("rolling");
+    setTimeout(() => {
+      const val = _k(idx);
+      const out = $("accessKey");
+      if (out) out.textContent = "KEY:" + val;
+      syncBadge();
+      box?.classList.remove("rolling");
+      if (notify) {
+        toast(lang === "id" ? `Key Base64 baru: ${val}` : `New Base64 key: ${val}`);
+      }
+    }, 110);
+
+    copied = false;
+    syncCopyBtn();
+  }
+
+  function fallbackCopy(str) {
+    const ta = document.createElement("textarea");
+    ta.value = str;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, str.length);
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  function copyCurrentKey() {
+    const el = $("accessKey");
+    const raw = (el?.textContent || "").trim();
+    const clean = raw.replace(/^KEY:\s*/i, "");
+    if (!clean) return;
+
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).catch(() => fallbackCopy(clean));
+    } else {
+      fallbackCopy(clean);
+    }
+
+    copied = true;
+    syncCopyBtn();
+    toast(lang === "id" ? `Base64 disalin: ${clean}` : `Base64 copied: ${clean}`);
+    clearTimeout(tCopy);
+    tCopy = setTimeout(() => {
+      copied = false;
+      syncCopyBtn();
+    }, 1800);
+  }
+
+  function switchLanguage(nextLang, btnEl) {
+    lang = nextLang;
+    document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+    btnEl?.classList.add("active");
+    document.querySelectorAll("[data-id][data-en]").forEach(el => {
+      const t = el.getAttribute(`data-${nextLang}`);
+      if (t) el.innerHTML = t;
+    });
+    hydrateBrand();
+    syncCopyBtn();
+  }
+
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+      (e.ctrlKey && e.key.toUpperCase() === "U")
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    hydrateBrand();
+    setInterval(hydrateBrand, 1500);
+
+    const link = $("joinLink");
+    const targetUrl = _buildChannelUrl();
+    if (link) {
+      link.setAttribute("href", targetUrl);
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.open(_buildChannelUrl(), "_blank", "noopener,noreferrer");
+      });
+    }
+
+    $("audioBtn")?.addEventListener("click", toggleAudio);
+    $("btnNextLayer")?.addEventListener("click", () => setLayer(2));
+    $("btnPrevLayer")?.addEventListener("click", () => setLayer(1));
+    $("keyBox")?.addEventListener("click", copyCurrentKey);
+    $("copyBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      copyCurrentKey();
+    });
+    $("newKeyBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      rollKey(true);
+    });
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchLanguage(btn.dataset.lang, btn));
+    });
+
+    rollKey(false);
+  });
+})();
+</script>
+
+</body>
+</html>
